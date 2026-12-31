@@ -19,7 +19,7 @@ Just as *de-googling* frees phones from mandatory cloud ecosystems, **libreMotio
 - **Zero mandatory cloud (opt-in Mammotion App works without backdoors):** run 100% locally on your LAN, or enable the official Mammotion mobile app over BLE/Cloud opt-in at runtime while remote SSH activation, forced OTAs, file transfers, and telemetry stay permanently blocked.
 - **Built from source:** reproducible **NixOS** system images, kernel modules, and the **Rust** `libremotiond` daemon.
 - **Home Assistant native:** brokerless ESPHome Native API (`:6053`), custom integration, Lovelace card, and live Web Studio (`:8080`) with real camera + LiDAR overlays and automatic headlights in darkness.
-- **Dual-slot native A/B (`slot_a` <-> `slot_b`):** runs `libreMotion` symmetrically on **both** slots for single-reboot upgrades and instant rollbacks/downgrades, leaving zero stock firmware on `slot_b` that could trigger vendor OTAs.
+- **Dual-slot A/B with minimal bricking risk:** your first flash writes `libreMotion` only to the inactive `_a` or `_b` partition, leaving stock Mammotion intact for automatic failover autoboot and 1-command rollback. Once satisfied, a second flash puts `libreMotion` symmetrically on both slots (`slot_a <-> slot_b`) for single-reboot upgrades and instant downgrades with zero dormant vendor OTAs.
 
 > **Status:** The main firmware repository (`libreMotion/libreMotion`) is currently in private development during active hardware bring-up and safety verification.
 
@@ -38,12 +38,13 @@ You can keep using the official Mammotion app over **BLE or Cloud** just like st
 
 ---
 
-## Dual-Slot Native A/B Failsafe (`slot_a` <-> `slot_b`)
+## Dual-Slot Native A/B Failsafe & Safe Stock Rollback
 
-Instead of leaving stock vendor firmware on Slot `_b`, `libreMotion` owns **both** slots symmetrically via `/dev/root`:
+Your **first flash** writes `libreMotion` only to the unmounted inactive partition (`_a` or `_b`) and never touches `miniboot`, `uboot`, `vbmeta`, `factory`, or your active stock Mammotion slot, keeping bricking risk minimal:
 
-- Single-reboot upgrades write only the unmounted inactive peer slot with `blockdev --setrw`/`--setro` bracketing and full readback SHA-256 verification.
-- Six independent failsafe layers (kernel RO locks, U-Boot `ab_select` + `dw-wdt`, 135s Stage-2 dead-man, 90s auto-confirm soak, `yuka-runtime-guardian` with Wi-Fi self-healing, and STM32H5 power-off handshake) roll back automatically to the previous confirmed `libreMotion` generation.
+- **Automatic failover autoboot to stock:** trial boots run with `--tries 3` and the `dw-wdt` hardware watchdog; if the kernel, Wi-Fi, SSH, or `libremotiond` fail the 90s health soak, U-Boot automatically falls back to your untouched stock Mammotion firmware.
+- **1-command voluntary rollback to stock:** even after confirmation, stock Mammotion stays locked read-only (`blockdev --setro`) on the peer slot until you flash a second time, so you can return to stock anytime with `libremotiond slot rollback && reboot`.
+- **Optional promotion to dual-slot `libreMotion` (`slot_a` <-> `slot_b`):** flashing a second time puts `libreMotion` on both slots symmetrically via `/dev/root` with `blockdev --setrw`/`--setro` bracketing and full readback SHA-256 verification. Six independent failsafe layers (kernel RO locks, U-Boot `ab_select` + `dw-wdt`, 135s Stage-2 dead-man, 90s auto-confirm soak, `yuka-runtime-guardian` with Wi-Fi self-healing, and STM32H5 power-off handshake) guard every boot and update.
 
 ---
 
