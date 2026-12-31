@@ -19,6 +19,7 @@ Just as *de-googling* frees phones from mandatory cloud ecosystems, **libreMotio
 - **Zero mandatory cloud (opt-in Mammotion App works without backdoors):** run 100% locally on your LAN, or enable the official Mammotion mobile app over BLE/Cloud opt-in at runtime while remote SSH activation, forced OTAs, file transfers, and telemetry stay permanently blocked.
 - **Built from source:** reproducible **NixOS** system images, kernel modules, and the **Rust** `libremotiond` daemon.
 - **Home Assistant native:** brokerless ESPHome Native API (`:6053`), custom integration, Lovelace card, and live Web Studio (`:8080`) with real camera + LiDAR overlays and automatic headlights in darkness.
+- **Bring Your Own Vision AI (OpenAI-compatible):** opt-in multimodal camera + LiDAR obstacle triage and Bird's-Eye-View (BEV) semantic auto-mapping via any `/v1/chat/completions` endpoint, from 100% local LAN servers (**Ollama**, **vLLM**, **LM Studio**, **LiteLLM**) to cloud gateways (**OpenRouter**, **OpenAI**).
 - **Dual-slot A/B with minimal bricking risk:** your first flash writes `libreMotion` only to the inactive `_a` or `_b` partition, leaving stock Mammotion intact for automatic failover autoboot and 1-command rollback. Once satisfied, a second flash puts `libreMotion` symmetrically on both slots (`slot_a <-> slot_b`) for single-reboot upgrades and instant downgrades with zero dormant vendor OTAs.
 
 > **Status:** The main firmware repository (`libreMotion/libreMotion`) is currently in private development during active hardware bring-up and safety verification.
