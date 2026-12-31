@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="./assets/pillars.svg" alt="De-chinesed and de-clouded, pure-source NixOS plus Rust, 6-layer A/B failsafe" width="100%" />
+  <img src="./assets/pillars.svg" alt="Local-first or opt-in app with zero backdoors, pure-source NixOS plus Rust, and dual-slot native A/B" width="100%" />
 </p>
 
 ---
@@ -16,12 +16,34 @@
 
 Just as *de-googling* frees phones from mandatory cloud ecosystems, **libreMotion** gives mower owners complete local control over hardware they already own.
 
-- **Zero vendor cloud:** no mandatory account, no remote MQTT broker, no telemetry, and no forced OTA updates.
+- **Zero mandatory cloud (opt-in Mammotion App works without backdoors):** run 100% locally on your LAN, or enable the official Mammotion mobile app over BLE/Cloud opt-in at runtime while remote SSH activation, forced OTAs, file transfers, and telemetry stay permanently blocked.
 - **Built from source:** reproducible **NixOS** system images, kernel modules, and the **Rust** `libremotiond` daemon.
 - **Home Assistant native:** brokerless ESPHome Native API (`:6053`), custom integration, Lovelace card, and live Web Studio (`:8080`) with real camera + LiDAR overlays and automatic headlights in darkness.
-- **Reversible by design:** runs on Slot `_a` while locking `miniboot`, `uboot`, `vbmeta`, `factory`, and stock Slot `_b` read-only at the kernel level.
+- **Dual-slot native A/B (`slot_a` <-> `slot_b`):** runs `libreMotion` symmetrically on **both** slots for single-reboot upgrades and instant rollbacks/downgrades, leaving zero stock firmware on `slot_b` that could trigger vendor OTAs.
 
 > **Status:** The main firmware repository (`libreMotion/libreMotion`) is currently in private development during active hardware bring-up and safety verification.
+
+---
+
+## Optional Mammotion App & Cloud Compatibility (Without the Backdoors)
+
+You can keep using the official Mammotion app over **BLE or Cloud** just like stock firmware, strictly **opt-in** and toggleable at runtime:
+
+| Works in Official App | Permanently Blocked by Firewall |
+| :--- | :--- |
+| Mowing start/pause/stop/dock & zone selection | Remote root/SSH activation (`code=7`) |
+| Map/pose, schedules, cutting height | Forced cloud OTA updates (`ota_upgrade_service`, `MctlOta` `3/4/5`) |
+| Headlights / auto-headlights, rain protection | Arbitrary file transfers & off-chip flash writes |
+| Reverse safety, child protection, audio volume | Raw `msgbus_pkt` / DDS debug injection, blackbox uploads (`code=16`), cloud Wi-Fi mutations, FPV camera streaming |
+
+---
+
+## Dual-Slot Native A/B Failsafe (`slot_a` <-> `slot_b`)
+
+Instead of leaving stock vendor firmware on Slot `_b`, `libreMotion` owns **both** slots symmetrically via `/dev/root`:
+
+- Single-reboot upgrades write only the unmounted inactive peer slot with `blockdev --setrw`/`--setro` bracketing and full readback SHA-256 verification.
+- Six independent failsafe layers (kernel RO locks, U-Boot `ab_select` + `dw-wdt`, 135s Stage-2 dead-man, 90s auto-confirm soak, `yuka-runtime-guardian` with Wi-Fi self-healing, and STM32H5 power-off handshake) roll back automatically to the previous confirmed `libreMotion` generation.
 
 ---
 
@@ -31,7 +53,7 @@ The multi-mower architecture already models chassis geometry, wheelbases, blade 
 
 | Model | Internal Codes | SoC | Nav Sensors | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **YUKA mini 2 (800 / 1000 LiDAR)** | `MN260`, `MN26002`, `MN26003`, `YMNX5R` | Horizon X5 (`boardid-0x0202`) | 3D LiDAR + Stereo Vision (`SC132GS`) | **Tier 1 Verified** (live NixOS, camera, auto-headlights, NDT/EKF, ESPHome, A/B failover) |
+| **YUKA mini 2 (800 / 1000 LiDAR)** | `MN260`, `MN26002`, `MN26003`, `YMNX5R` | Horizon X5 (`boardid-0x0202`) | 3D LiDAR + Stereo Vision (`SC132GS`) | **Tier 1 Verified** (live NixOS, camera, auto-headlights, NDT/EKF, ESPHome, dual-slot A/B) |
 | **LUBA 3 AWD (1500 / 3000 / 5000 Tri-Fusion)** | `HM435`, `HM620` | Horizon X5 | 3D LiDAR + Stereo Vision + RTK | **Looking for testers** (Tier 2 kinematics ready) |
 | **LUBA mini / mini 2 AWD (800 / 1000 / 1500 LiDAR)** | `HM432`, `HM434`, `LMNX5A` | Horizon X5 | 3D LiDAR + Stereo Vision | **Looking for testers** (Tier 2 kinematics ready) |
 | **LUBA 2 AWD / AWD X (1500 / 3000 / 5000 / 10000)** | `LB2PLX5`, `LUBA2` | Horizon X5 | 3D LiDAR + Stereo Vision | **Looking for testers** (Tier 2 kinematics ready) |
@@ -49,7 +71,7 @@ When the firmware repository opens publicly, `CONTRIBUTING.md` and `AGENTS.md` w
 2. Rootless `.ota` unpacking and multi-layer release diffing to track upstream bug fixes cleanly.
 3. Adding the model profile to the Rust registry and Nix board definitions.
 4. Offline verification (`cargo test`, simulator run, reproducible NixOS firmware build).
-5. Guarded Slot `_a` A/B trial boot and 7-stage physical bring-up with blades disarmed.
+5. Dual-slot A/B trial boot and 7-stage physical bring-up with blades disarmed.
 
 ---
 
@@ -58,5 +80,5 @@ When the firmware repository opens publicly, `CONTRIBUTING.md` and `AGENTS.md` w
 </p>
 
 <p align="center">
-  <sub>libreMotion is an independent community project and distributes no vendor firmware binaries or credentials. Mammotion, LUBA, and YUKA are trademarks of their respective owners.</sub>
+  <sub>Licensed under <a href="https://github.com/libreMotion/.github/blob/main/LICENSE">MIT + No Claude (MITNC-1.0)</a> (<code>LicenseRef-MITNC-1.0</code>). libreMotion is an independent community project and distributes no vendor firmware binaries or credentials. Mammotion, LUBA, and YUKA are trademarks of their respective owners.</sub>
 </p>
